@@ -5,7 +5,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\RouteCollection;
-use Symfony\Component\HttpKernel\Event\GetResponseEvent;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
 
 /**
  * Listener to resolve locale from path or host
@@ -73,11 +73,11 @@ class LocaleListener implements EventSubscriberInterface
 
     /**
      * Setups routes, adds locale parameter
-     * @param GetResponseEvent $event
+     * @param RequestEvent $event
      */
-    public function setupRoutes(GetResponseEvent $event)
+    public function setupRoutes(RequestEvent $event)
     {
-        if ($event->getRequestType() != HttpKernelInterface::MASTER_REQUEST) return;
+        if ($event->getRequestType() != HttpKernelInterface::MAIN_REQUEST) return;
         if ($this->resolve_by_host) return;
 
         $locales =  implode('|', $this->locales);
@@ -97,9 +97,9 @@ class LocaleListener implements EventSubscriberInterface
 
     /**
      * Resolves locale
-     * @param GetResponseEvent $event
+     * @param RequestEvent $event
      */
-    public function resolveLocale(GetResponseEvent $event)
+    public function resolveLocale(RequestEvent $event)
     {
         //if ($event->getRequestType() != HttpKernelInterface::MASTER_REQUEST) return;
 
@@ -107,7 +107,7 @@ class LocaleListener implements EventSubscriberInterface
 
         // calc
         if ($this->resolve_by_host) {
-            if (preg_match('~\\b(' . \implode($this->locales, '|') . ')\\.~i', $request->getHost(), $matches)) {
+            if (preg_match('~\\b(' . \implode('|', $this->locales) . ')\\.~i', $request->getHost(), $matches)) {
                 $locale = $matches[1];
             }
         } else {
